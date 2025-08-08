@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Maintenance AI Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #FFF2F2; /* Light Pink */
+      overflow-x: hidden; /* Prevent horizontal scrolling */
+    }
+
+    .navbar {
+      background-color: #2D336B; /* Dark Blue */
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #A9B5DF; /* Light Blue */
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 20px;
+      transition: margin-left 0.3s ease; /* Smooth transition for content shift */
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr); /* Adjusted to fit all blocks in one line */
+      gap: 10px; /* Reduced gap for better alignment */
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      padding: 15px; /* Reduced padding for smaller size */
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .card:hover {
+      background-color: #A9B5DF; /* Light Blue hover */
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .card h3 {
+      margin-bottom: 5px; /* Reduced margin for smaller size */
+      font-size: 16px; /* Reduced font size */
+      color: #2D336B; /* Dark Blue */
+    }
+
+    .card p {
+      font-size: 18px; /* Reduced font size */
+      font-weight: bold;
+      color: #7886C7; /* Medium Blue */
+    }
+
+    .chart-container {
+      display: flex;
+      margin-bottom: 40px;
+    }
+
+    .chart {
+      flex: 2;
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      margin-right: 20px;
+    }
+
+    .info-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px; /* Reduced gap for better alignment */
+    }
+
+    .info-card {
+      background-color: #ffffff;
+      padding: 15px; /* Reduced padding for smaller size */
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .info-card:hover {
+      background-color: #A9B5DF; /* Light Blue hover */
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .info-card h3 {
+      margin-bottom: 5px; /* Reduced margin for smaller size */
+      font-size: 16px; /* Reduced font size */
+      color: #2D336B; /* Dark Blue */
+    }
+
+    .info-card p {
+      font-size: 18px; /* Reduced font size */
+      font-weight: bold;
+      color: #7886C7; /* Medium Blue */
+    }
+
+    .logs {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .logs table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .logs th, .logs td {
+      border: 1px solid #dee2e6;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .logs th {
+      background-color: #A9B5DF; /* Light Blue */
+      color: #2D336B; /* Dark Blue */
+    }
+
+    .logs td {
+      color: #7886C7; /* Medium Blue */
+    }
+
+    .footer {
+      text-align: center;
+      padding: 10px;
+      background-color: #2D336B; /* Dark Blue */
+      color: #fff;
+      font-size: 14px;
+      margin-top: 20px;
+    }
+
+    /* Sidebar styles */
+    .sidebar {
+      height: 100%;
+      width: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background-color: #2D336B; /* Dark Blue */
+      overflow-x: hidden;
+      transition: 0.3s;
+      padding-top: 60px;
+      z-index: 1000;
+    }
+
+    .sidebar a {
+      padding: 10px 15px;
+      text-decoration: none;
+      font-size: 18px;
+      color: #fff;
+      display: block;
+      transition: 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #7886C7; /* Medium Blue */
+    }
+
+    .sidebar .closebtn {
+      position: absolute;
+      top: 0;
+      right: 15px;
+      font-size: 24px;
+      margin-left: 50px;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .openbtn {
+      font-size: 20px;
+      cursor: pointer;
+      background-color: #2D336B; /* Dark Blue */
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      margin-left: 10px;
+    }
+
+    .openbtn:hover {
+      background-color: #7886C7; /* Medium Blue */
+    }
+
+    /* Shift content when sidebar is open */
+    #main {
+      transition: margin-left 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div id="mySidebar" class="sidebar">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+    <a href="#">Dashboard</a>
+    <a href="#">Settings</a>
+    <a href="#">Reports</a>
+    <a href="#">Help</a>
+  </div>
+
+  <!-- Main content -->
+  <div id="main">
+    <div class="navbar">
+      <button class="openbtn" onclick="openNav()">☰</button>
+      <h1>INDUSTRIAL PREDICTIVE MAINTENANCE SYSTEM</h1>
+    </div>
+
+    <div class="container">
+      <div class="grid-container">
+        <div class="card">
+          <h3>Vibration Alert</h3>
+          <p id="vibrationAlert">-- %</p>
+        </div>
+        <div class="card">
+          <h3>Temperature</h3>
+          <p id="temperature">-- °C</p>
+        </div>
+        <div class="card">
+          <h3>RPM</h3>
+          <p id="rpm">--</p>
+        </div>
+        <div class="card">
+          <h3>Tool Wear</h3>
+          <p id="toolWear">--</p>
+        </div>
+        <div class="card">
+          <h3>Health Score</h3>
+          <p id="healthScore">--</p>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart">
+          <canvas id="vibrationChart" height="100"></canvas>
+        </div>
+        <div class="info-container">
+          <div class="info-card">
+            <h3>Machine Status</h3>
+            <p id="nextFailurePrediction">--</p>
+          </div>
+          <div class="info-card">
+            <h3>Next Failure Prediction</h3>
+            <p id="failurePrediction">--</p>
+          </div>
+          <div class="info-card">
+            <h3>Recommendation</h3>
+            <p id="recommendation">--</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="logs">
+        <h2>Sensor Data Logs</h2>
+        <button onclick="downloadCSV()">Download CSV</button>
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Vibration</th>
+              <th>Temperature</th>
+              <th>RPM</th>
+              <th>Tool Wear</th>
+              <th>Health</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody">
+            <!-- Logs inserted dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Team Hot Reload™️
+  </div>
+
+  <script>
+    function openNav() {
+      document.getElementById("mySidebar").style.width = "250px";
+      document.getElementById("main").style.marginLeft = "250px";
+    }
+
+    function closeNav() {
+      document.getElementById("mySidebar").style.width = "0";
+      document.getElementById("main").style.marginLeft = "0";
+    }
+
+    function downloadCSV() {
+      const rows = [["Timestamp", "Vibration", "Temperature", "RPM", "Tool Wear", "Health"]];
+      const logTableBody = document.getElementById("logTableBody").rows;
+      for (let row of logTableBody) {
+        const cells = Array.from(row.cells).map(cell => cell.innerText);
+        rows.push(cells);
+      }
+      const csvContent = rows.map(e => e.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "sensor_logs.csv";
+      link.click();
+    }
+
+    window.onload = () => {
+      const ctx = document.getElementById("vibrationChart").getContext("2d");
+      const chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [], // Initialize with empty labels
+          datasets: [
+            {
+              label: "Vibration",
+              data: [], // Initialize with empty data
+              backgroundColor: "rgba(120, 134, 199, 0.2)", // Medium Blue
+              borderColor: "rgba(120, 134, 199, 1)", // Medium Blue
+              borderWidth: 2,
+              fill: true,
+            },
+            {
+              label: "Temperature",
+              data: [], // Initialize with empty data
+              backgroundColor: "rgba(169, 181, 223, 0.2)", // Light Blue
+              borderColor: "rgba(169, 181, 223, 1)", // Light Blue
+              borderWidth: 2,
+              fill: true,
+            },
+            {
+              label: "RPM",
+              data: [], // Initialize with empty data
+              backgroundColor: "rgba(255, 159, 64, 0.2)", // Orange
+              borderColor: "rgba(255, 159, 64, 1)", // Orange
+              borderWidth: 2,
+              fill: true,
+            },
+            {
+              label: "Tool Wear",
+              data: [], // Initialize with empty data
+              backgroundColor: "rgba(75, 192, 192, 0.2)", // Green
+              borderColor: "rgba(75, 192, 192, 1)", // Green
+              borderWidth: 2,
+              fill: true,
+            },
+            {
+              label: "Health Score",
+              data: [], // Initialize with empty data
+              backgroundColor: "rgba(45, 51, 107, 0.2)", // Dark Blue
+              borderColor: "rgba(45, 51, 107, 1)", // Dark Blue
+              borderWidth: 2,
+              fill: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        },
+      });
+
+      async function fetchData() {
+        try {
+          const response = await fetch("/get_data");
+          const data = await response.json();
+
+          // Update UI elements
+          document.getElementById("vibrationAlert").innerText = `${data.vibration} %`;
+          document.getElementById("temperature").innerText = `${data.temperature} °C`;
+          document.getElementById("rpm").innerText = `${data.speed}`; // Fixed RPM mapping
+          document.getElementById("toolWear").innerText = `${data.tool_wear}`;
+          document.getElementById("healthScore").innerText = `${data.health_score}`;
+          document.getElementById("nextFailurePrediction").innerText = `${data.status}`;
+
+          // Update next failure prediction and recommendation
+          const nextFailureTime = data.next_failure_time || "2 years"; // Example value
+          document.getElementById("failurePrediction").innerText = nextFailureTime;
+
+          if (nextFailureTime.includes("year") && parseInt(nextFailureTime) <= 1) {
+            document.getElementById("recommendation").innerText =
+              "Check bearings and lubricate tools.";
+          } else {
+            document.getElementById("recommendation").innerText = "Good to go.";
+          }
+
+          // Update chart data
+          const now = new Date().toLocaleTimeString();
+          chart.data.labels.push(now);
+          chart.data.datasets[0].data.push(data.vibration); // Vibration
+          chart.data.datasets[1].data.push(data.temperature); // Temperature
+          chart.data.datasets[2].data.push(data.speed); // RPM (mapped from speed)
+          chart.data.datasets[3].data.push(data.tool_wear); // Tool Wear
+          chart.data.datasets[4].data.push(data.health_score); // Health Score
+
+          if (chart.data.labels.length > 20) {
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+            chart.data.datasets[1].data.shift();
+            chart.data.datasets[2].data.shift();
+            chart.data.datasets[3].data.shift();
+            chart.data.datasets[4].data.shift();
+          }
+
+          chart.update();
+
+          // Add to logs
+          const newRow = `
+            <tr>
+              <td>${data.timestamp}</td>
+              <td>${data.vibration}</td>
+              <td>${data.temperature}</td>
+              <td>${data.speed}</td> <!-- Fixed RPM mapping -->
+              <td>${data.tool_wear}</td>
+              <td>${data.health_score}</td>
+            </tr>
+          `;
+          const logBody = document.getElementById("logTableBody");
+          logBody.insertAdjacentHTML("afterbegin", newRow);
+          if (logBody.rows.length > 10) logBody.deleteRow(-1);
+        } catch (error) {
+          console.error("Error fetching data:", error);
+        }
+      }
+
+      fetchData();
+      setInterval(fetchData, 3000);
+    };
+  </script>
+
+</body>
+</html>
